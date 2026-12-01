@@ -16,7 +16,10 @@ from __future__ import annotations
 import queue
 
 import numpy as np
-import sounddevice as sd
+try:
+    import sounddevice as sd
+except OSError:
+    sd = None  # type: ignore[assignment]
 
 from app.core.exceptions import InvalidParameterError
 from app.models.schemas import AudioDeviceInfo, AudioDevicesResponse
@@ -24,6 +27,15 @@ from app.models.schemas import AudioDeviceInfo, AudioDevicesResponse
 
 def enumerate_audio_devices() -> AudioDevicesResponse:
     """Safely list available PortAudio input and output devices."""
+    if sd is None:
+        return AudioDevicesResponse(
+            available=False,
+            input_devices=[],
+            output_devices=[],
+            default_input_id=None,
+            default_output_id=None,
+            error="PortAudio library is not available in this environment.",
+        )
     try:
         devices = list(sd.query_devices())
         hostapis = list(sd.query_hostapis())
@@ -90,6 +102,11 @@ def negotiate_input_sample_rate(
     preferred_sr: int,
 ) -> tuple[int, bool]:
     """Validate preferred sample rate for the input device or fall back gracefully."""
+    if sd is None:
+        raise InvalidParameterError(
+            "PortAudio library is not available in this environment.",
+            details={"device_id": device_id},
+        )
     try:
         dev_info = sd.query_devices(device=device_id, kind="input")
     except Exception as exc:
@@ -173,6 +190,11 @@ class AudioCapture:
         block_size: int,
     ) -> None:
         """Open and start the real-time SoundDevice InputStream."""
+        if sd is None:
+            raise InvalidParameterError(
+                "PortAudio library is not available in this environment.",
+                details={"device_id": device_id},
+            )
         self.stop()
         self._input_overflows = 0
         self._last_callback_error = None

@@ -8,8 +8,14 @@ import fastapi
 from fastapi import APIRouter, Request
 import numpy
 import scipy
-import sounddevice as sd
-import soundfile as sf
+try:
+    import sounddevice as sd
+except OSError:
+    sd = None  # type: ignore[assignment]
+try:
+    import soundfile as sf
+except OSError:
+    sf = None  # type: ignore[assignment]
 import sympy
 
 from app.audio.recorder import list_recordings
@@ -34,6 +40,11 @@ router = APIRouter(prefix="/api", tags=["system"])
 
 def probe_audio_subsystem() -> AudioSubsystemInfo:
     """Safely inspect PortAudio devices without failing if audio hardware is absent."""
+    if sd is None:
+        return AudioSubsystemInfo(
+            available=False,
+            error="PortAudio library is not available in this environment.",
+        )
     try:
         pa_raw = sd.get_portaudio_version()
         pa_version = str(pa_raw[1]) if isinstance(pa_raw, tuple) and len(pa_raw) > 1 else str(pa_raw)
@@ -172,8 +183,8 @@ async def get_system_info(request: Request) -> SystemInfoResponse:
             numpy=numpy.__version__,
             scipy=scipy.__version__,
             sympy=sympy.__version__,
-            sounddevice=sd.__version__,
-            soundfile=sf.__version__,
+            sounddevice=sd.__version__ if sd is not None else "unavailable",
+            soundfile=sf.__version__ if sf is not None else "unavailable",
         ),
         audio_subsystem=probe_audio_subsystem(),
         modules=build_module_readiness(),

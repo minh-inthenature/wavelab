@@ -23,7 +23,10 @@ import threading
 import uuid
 
 import numpy as np
-import soundfile as sf
+try:
+    import soundfile as sf
+except OSError:
+    sf = None  # type: ignore[assignment]
 
 from app.core.exceptions import InvalidParameterError, WaveLabError
 from app.models.schemas import (
@@ -196,6 +199,10 @@ class AudioRecorder:
         if not record_original and not record_processed:
             raise InvalidParameterError(
                 "Select at least one track (original or processed) to record."
+            )
+        if sf is None:
+            raise InvalidParameterError(
+                "libsndfile (soundfile) is not available in this environment."
             )
 
         with self._lock:

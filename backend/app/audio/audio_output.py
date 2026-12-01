@@ -13,7 +13,10 @@ from __future__ import annotations
 import queue
 
 import numpy as np
-import sounddevice as sd
+try:
+    import sounddevice as sd
+except OSError:
+    sd = None  # type: ignore[assignment]
 
 from app.core.exceptions import InvalidParameterError
 
@@ -64,6 +67,11 @@ class AudioOutput:
         block_size: int,
     ) -> None:
         """Open and start opt-in audio monitoring playback."""
+        if sd is None:
+            raise InvalidParameterError(
+                "PortAudio library is not available in this environment.",
+                details={"device_id": device_id},
+            )
         self.stop()
         self._output_underflows = 0
         while not self._queue.empty():

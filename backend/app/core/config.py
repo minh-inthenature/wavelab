@@ -1,12 +1,25 @@
 """Application configuration settings for WaveLab backend."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _default_state_dir() -> Path:
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/wavelab/app_state")
+    return BACKEND_ROOT / "app_state"
+
+
+def _default_recordings_dir() -> Path:
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/wavelab/recordings")
+    return BACKEND_ROOT / "recordings"
 
 
 class Settings(BaseSettings):
@@ -28,8 +41,8 @@ class Settings(BaseSettings):
             "http://127.0.0.1:5173",
         ]
     )
-    state_dir: Path = Field(default_factory=lambda: BACKEND_ROOT / "app_state")
-    recordings_dir: Path = Field(default_factory=lambda: BACKEND_ROOT / "recordings")
+    state_dir: Path = Field(default_factory=_default_state_dir)
+    recordings_dir: Path = Field(default_factory=_default_recordings_dir)
 
 
 @lru_cache(maxsize=1)
