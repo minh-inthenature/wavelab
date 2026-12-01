@@ -1,0 +1,9 @@
+[project]
+name = "wavelab-backend"
+version = "0.1.0"
+description = "WaveLab Digital Signal Processing Studio backend API and DSP/audio engine"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,1 @@
+"""WaveLab backend application package."""
