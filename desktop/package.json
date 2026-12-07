@@ -1,0 +1,77 @@
+{
+  "name": "wavelab-desktop",
+  "version": "1.0.0",
+  "description": "WaveLab — Digital Signal Processing Studio & Real-Time Audio Lab",
+  "author": "WaveLab <minhtrinhduc4@gmail.com>",
+  "homepage": "https://github.com/minh-inthenature/wavelab",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.wavelab.dspstudio",
+    "productName": "WaveLab",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/wavelab-server",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../frontend/dist",
+        "to": "frontend_dist",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "WaveLab-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Science;AudioVideo;Education",
+      "maintainer": "WaveLab <minhtrinhduc4@gmail.com>",
+      "artifactName": "WaveLab-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "depends": [
+        "libportaudio2",
+        "libsndfile1"
+      ]
+    }
+  }
+}

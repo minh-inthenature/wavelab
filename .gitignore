@@ -9,11 +9,15 @@ backend/__pycache__/
 htmlcov/
 backend/app_state/
 backend/recordings/*.wav
+backend/build/
+backend/dist/
 
-# Node / Frontend
+# Node / Frontend & Desktop
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+desktop/node_modules/
+desktop/dist/
 
 # Environment & Logs
 .env
